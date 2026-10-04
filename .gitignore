@@ -1,0 +1,10 @@
+node_modules/
+www/
+platforms/
+plugins/
+.angular/
+*.log
+.env
+.env.*
+*service-account*.json
+*admin-key*.json

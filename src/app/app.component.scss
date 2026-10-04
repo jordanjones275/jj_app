@@ -1,0 +1,389 @@
+:host {
+  --ink: #15334e;
+  --muted: #587087;
+  color: var(--ink);
+}
+ion-toolbar {
+  --background: #153d63;
+  --color: white;
+}
+ion-content {
+  --background: #f2f6fa;
+}
+ion-button {
+  --border-radius: 10px;
+  font-weight: 650;
+  text-transform: none;
+  letter-spacing: 0;
+  min-height: 42px;
+}
+.topbar {
+  max-width: 1080px;
+  margin: auto;
+  padding: 15px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.brand-mark {
+  display: inline-grid;
+  place-items: center;
+  background: #c0def5;
+  color: #153d63;
+  border-radius: 10px;
+  width: 32px;
+  height: 32px;
+  margin-right: 12px;
+  font-weight: 800;
+}
+.desktop-label {
+  opacity: 0.75;
+  font-size: 14px;
+}
+.build-label {
+  font-size: 10px;
+  letter-spacing: 1.4px;
+}
+main {
+  max-width: 1080px;
+  margin: auto;
+  padding: 27px 24px 16px;
+}
+.page-heading,
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.page-heading {
+  margin-bottom: 25px;
+  align-items: end;
+}
+.eyebrow {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  color: #426d93;
+  margin: 0 0 10px;
+}
+h1 {
+  font-size: clamp(26px, 3vw, 34px);
+  letter-spacing: -0.8px;
+  margin: 0;
+}
+h2 {
+  font-size: 22px;
+  margin: 0 0 14px;
+  font-weight: 750;
+}
+h3 {
+  font-size: 19px;
+  margin: 13px 0 9px;
+}
+p {
+  line-height: 1.5;
+}
+.timestamp {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.home-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 22px;
+}
+.panel,
+.weather-card,
+.plan-card {
+  border: 1px solid #dce6ee;
+  border-radius: 18px;
+  padding: 25px;
+  background: white;
+}
+.weather-card {
+  background: #e5f1fb;
+  border-color: #c7deee;
+}
+.subtle,
+.small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.weather-values {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  margin: 23px 0;
+}
+.temperature {
+  font-size: 72px;
+  letter-spacing: -4px;
+  font-weight: 750;
+}
+.temperature small {
+  font-size: 32px;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+.weather-values p {
+  margin: 9px 0;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+.actions ion-button {
+  margin-left: 0;
+}
+.chip {
+  display: inline-block;
+  padding: 6px 11px;
+  border-radius: 8px;
+  font-weight: 750;
+  font-size: 11px;
+}
+.good {
+  background: #dff1e5;
+  color: #17603d;
+}
+.caution {
+  background: #fff0c6;
+  color: #785400;
+}
+.poor {
+  background: #fbe4e0;
+  color: #9b3226;
+}
+.neutral {
+  background: #e8edf3;
+  color: #42596d;
+}
+dl {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 8px;
+  font-size: 12px;
+  margin: 17px 0;
+}
+dt {
+  color: var(--muted);
+}
+dd {
+  margin: 0;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.location {
+  border-top: 1px solid #e4ebf1;
+  padding-top: 12px;
+}
+.section-heading {
+  margin: 22px 0 12px;
+}
+.section-heading h2 {
+  margin: 0;
+}
+.plan-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+.plan-card {
+  text-align: left;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.plan-card:hover {
+  border-color: #3779b1;
+}
+.plan-card p {
+  margin: 8px 0;
+}
+.plan-card .chip {
+  float: right;
+  margin-left: 10px;
+}
+.filters {
+  display: flex;
+  padding: 4px;
+  background: #e2eaf2;
+  border-radius: 10px;
+}
+button {
+  min-height: 44px;
+}
+button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+  outline: 3px solid #2873ae;
+  outline-offset: 3px;
+}
+button:disabled { opacity: .5; cursor: default; }
+.sync-strip {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; border: 1px solid #c7deee; background: #e5f1fb;
+  border-radius: 12px; padding: 14px 18px; margin-bottom: 22px;
+}
+.sync-strip strong { font-size: 14px; }
+.sync-strip p { font-size: 12px; margin: 5px 0 0; }
+details { margin-top: 18px; }
+summary { cursor: pointer; min-height: 44px; padding: 12px 0; font-weight: 650; }
+.legacy { background: white; border-radius: 12px; padding: 0 18px 12px; }
+.filters button {
+  background: transparent;
+  padding: 8px 18px;
+  border-radius: 8px;
+  color: var(--muted);
+}
+.filters button.active {
+  background: white;
+  color: #174e82;
+  font-weight: 750;
+}
+.notice {
+  padding: 13px 16px;
+  background: #e5eef8;
+  border-left: 4px solid #397daf;
+  border-radius: 7px;
+  font-size: 14px;
+}
+.error {
+  color: #9b3226;
+}
+.empty {
+  padding: 28px 0;
+  color: var(--muted);
+}
+.details {
+  max-width: 820px;
+  margin: 10px auto;
+}
+.details .section-heading {
+  margin-top: 0;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 23px 0;
+  margin: 20px 0;
+  border-block: 1px solid #dae5ee;
+}
+.metrics strong {
+  display: block;
+  font-size: 30px;
+}
+.metrics span {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 9px;
+}
+.form {
+  max-width: 820px;
+  margin: auto;
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 19px;
+}
+.wide {
+  grid-column: 1/-1;
+}
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 650;
+}
+input,
+select {
+  border: 1px solid #bdcedd;
+  padding: 12px;
+  background: white;
+  border-radius: 8px;
+  font-size: 15px;
+  color: var(--ink);
+  min-width: 0;
+}
+footer {
+  color: #6d8296;
+  font-size: 10px;
+  text-align: center;
+  padding: 24px 0 0;
+}
+nav {
+  background: white;
+  border-top: 1px solid #d8e3ec;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding: 8px 12px max(8px, env(safe-area-inset-bottom));
+}
+nav button {
+  padding: 12px 40px;
+  border-radius: 9px;
+  color: var(--muted);
+  background: white;
+  font-size: 13px;
+  font-weight: 650;
+}
+nav button.active {
+  background: #e5f0fb;
+  color: #174e82;
+}
+@media (max-width: 700px) {
+  .topbar {
+    padding: 10px 16px;
+  }
+  .desktop-label,
+  .build-label {
+    display: none;
+  }
+  main {
+    padding: 22px 16px 12px;
+  }
+  .page-heading {
+    display: block;
+  }
+  .timestamp {
+    display: block;
+    margin-top: 12px;
+  }
+  .home-grid,
+  .plan-grid {
+    grid-template-columns: 1fr;
+  }
+  .panel,
+  .weather-card,
+  .plan-card {
+    padding: 20px;
+  }
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .wide {
+    grid-column: auto;
+  }
+  nav button {
+    padding: 10px 19px;
+  }
+  .metrics strong {
+    font-size: 24px;
+  }
+  .sync-strip { flex-wrap: wrap; }
+  .section-heading { flex-wrap: wrap; }
+  .filters button { padding-inline: 12px; }
+  nav { gap: 2px; }
+  nav button { flex: 1; padding-inline: 6px; }
+  .metrics { gap: 10px; }
+  .metrics strong { font-size: clamp(19px, 5vw, 24px); }
+  .plan-card .chip {
+    float: none;
+  }
+}

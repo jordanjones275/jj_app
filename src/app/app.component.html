@@ -1,0 +1,387 @@
+<ion-app>
+  <ion-header class="ion-no-border"
+    ><ion-toolbar
+      ><div class="topbar">
+        <div>
+          <span class="brand-mark">W</span><strong>Weather Window</strong
+          ><span class="desktop-label"> / outdoor planner</span>
+        </div>
+        <span class="build-label">OUTDOOR PLANS · PERSONAL WEATHER LIMITS</span>
+      </div></ion-toolbar
+    ></ion-header
+  >
+  <ion-content>
+    <main>
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">PLAN OUTSIDE WITH LESS GUESSING</p>
+          <h1>
+            {{
+              view === "home"
+                ? "Your next weather window."
+                : view === "plans"
+                  ? "Saved Plans"
+                  : view === "details"
+                    ? "Plan Details"
+                    : draft.id
+                      ? "Edit Plan"
+                      : "Add a Plan"
+            }}
+          </h1>
+        </div>
+        <span class="timestamp"
+          >Local time · {{ clock | date: "MMM d, yyyy · h:mm:ss a" }}</span
+        >
+      </div>
+      <p class="notice" role="status" *ngIf="notice">{{ notice }}</p>
+      <section class="sync-strip" aria-label="Plan storage" aria-live="polite">
+        <div><strong>{{ cloudReady ? (pendingWrites ? 'Sync pending' : (!online || fromCache ? 'Offline cache' : 'Firebase connected')) : (connecting ? 'Loading your plans' : 'Connection needed') }}</strong><p>{{ storageNotice }}</p></div>
+        <ion-button *ngIf="cloudError" fill="outline" (click)="connectCloud()" [disabled]="connecting">Retry connection</ion-button>
+      </section>
+      <p class="error" role="alert" *ngIf="cloudError">{{ cloudError }}</p>
+      <ng-container *ngIf="view === 'home'">
+        <div class="home-grid">
+          <section class="weather-card">
+            <p class="eyebrow">CURRENT HOUR FORECAST</p>
+            <h2>{{ place.locationName }}</h2>
+            <p class="subtle">
+              {{ place.latitude | number: "1.4-4" }},
+              {{ place.longitude | number: "1.4-4" }} · Not a live sensor
+              reading
+            </p>
+            <div
+              class="weather-values"
+              *ngIf="currentWeather as weather; else noCurrent"
+            >
+              <div class="temperature">
+                {{ weather.temperature | number: "1.0-0" }}<small>°F</small>
+              </div>
+              <div>
+                <p>
+                  <strong>{{ weather.rain }}%</strong> rain chance
+                </p>
+                <p>
+                  <strong>{{ weather.wind | number: "1.0-0" }} mph</strong> wind
+                </p>
+              </div>
+            </div>
+            <ng-template #noCurrent
+              ><p class="empty">
+                {{
+                  loading
+                    ? "Loading live forecast..."
+                    : "Forecast unavailable. Try Refresh."
+                }}
+              </p></ng-template
+            >
+            <div class="actions">
+              <ion-button (click)="useLocation()" [disabled]="locating">{{
+                locating ? "Finding location..." : "Use my location"
+              }}</ion-button
+              ><ion-button
+                fill="outline"
+                (click)="refresh()"
+                [disabled]="loading"
+                >Refresh</ion-button
+              >
+            </div>
+            <p class="small">
+              Location coordinates are sent to Open-Meteo for a forecast; plans
+              are saved in your private Firebase space.
+            </p>
+            <p class="small">
+              Open-Meteo ·
+              {{
+                forecasts[key(place)]
+                  ? "Retrieved " + forecasts[key(place)]!.fetched
+                  : "Waiting for forecast"
+              }}
+            </p>
+          </section>
+          <section class="panel plugin">
+            <p class="eyebrow">YOUR PLANS</p>
+            <h2>A little planning goes a long way.</h2>
+            <p>Save an outdoor activity, choose your weather limits, and check the forecast for its scheduled hour.</p>
+            <ion-button (click)="edit()" [disabled]="!cloudReady">+ Add a Plan</ion-button>
+            <p class="small">Plans belong to this browser or app installation. Keep its data to retain access. A different device starts a separate private space.</p>
+            <details>
+            <summary>Device information</summary>
+            <span
+              class="chip"
+              [class.good]="ready && device"
+              [class.neutral]="!ready || !device"
+              >{{ ready && device ? "Plugin active" : "Preview mode" }}</span
+            >
+            <p class="small">{{ runtimeStatus }}</p>
+            <dl>
+              <dt>Plugin</dt>
+              <dd>cordova-plugin-device</dd>
+              <dt>Platform</dt>
+              <dd>{{ device?.platform || "Not available" }}</dd>
+              <dt>Model</dt>
+              <dd>{{ device?.model || "Not available" }}</dd>
+              <dt>OS / browser version</dt>
+              <dd>{{ device?.version || "Not available" }}</dd>
+              <dt>Cordova</dt>
+              <dd>{{ device?.cordova || "Not available" }}</dd>
+              <dt>deviceready event</dt>
+              <dd>{{ ready ? "Received" : "Not received" }}</dd>
+            </dl>
+            <p class="small location" role="status">{{ locationStatus }}</p>
+            <p class="small">
+              {{
+                nativeLocation
+                  ? "Location integration: Cordova geolocation."
+                  : "Location uses this browser's location service."
+              }}
+            </p>
+            </details>
+          </section>
+        </div>
+        <div class="section-heading">
+          <h2>Coming up</h2>
+          <ion-button fill="clear" (click)="navigate('plans')"
+            >All plans →</ion-button
+          >
+        </div>
+        <div class="plan-grid">
+          <button
+            class="plan-card"
+            *ngFor="let plan of upcoming"
+            (click)="open(plan)"
+          >
+            <span class="chip" [ngClass]="tone(plan)">{{ result(plan) }}</span>
+            <h3>{{ plan.activityName }}</h3>
+            <p>{{ plan.plannedDate | date: "EEE, MMM d · h:mm a" }}</p>
+            <span class="small">{{ plan.locationName }}</span>
+          </button>
+        </div>
+        <p class="empty" *ngIf="cloudReady && !upcoming.length">No upcoming plans. Add an activity to find your next weather window.</p>
+        <details *ngIf="legacyPlans.length" class="legacy"><summary>Previous local plans found</summary><p class="small">Importing sends those plans and their coordinates to your private Firebase space. Matching plan IDs replace the current copy.</p><ion-button (click)="importLocalPlans()" [disabled]="!cloudReady || saving">{{ saving ? 'Import pending...' : 'Import previous plans' }}</ion-button></details>
+      </ng-container>
+      <ng-container *ngIf="view === 'plans'">
+        <div class="section-heading">
+          <div class="filters">
+            <button
+              [class.active]="filter === 'scheduled'"
+              (click)="filter = 'scheduled'"
+            >
+              Scheduled</button
+            ><button
+              [class.active]="filter === 'completed'"
+              (click)="filter = 'completed'"
+            >
+              Completed
+            </button>
+          </div>
+          <ion-button (click)="edit()" [disabled]="!cloudReady">+ Add Plan</ion-button>
+        </div>
+        <p class="small">
+          {{ plans.length }} saved plans. Your first visit starts with five sample activities that you can edit.
+        </p>
+        <div class="plan-grid">
+          <button
+            class="plan-card"
+            *ngFor="let plan of shownPlans"
+            (click)="open(plan)"
+          >
+            <span class="chip" [ngClass]="tone(plan)">{{ result(plan) }}</span>
+            <h3>{{ plan.activityName }}</h3>
+            <p>{{ plan.plannedDate | date: "EEE, MMM d · h:mm a" }}</p>
+            <span class="small">{{ plan.locationName }}</span>
+            <p class="small">
+              Rain limit {{ plan.maxRainChance }}% · Minimum
+              {{ plan.minTemperature }}°F
+            </p>
+          </button>
+        </div>
+        <p class="empty" *ngIf="!shownPlans.length">
+          {{ connecting ? 'Loading plans from Firebase...' : 'No ' + filter + ' plans yet.' }}
+        </p>
+      </ng-container>
+      <ng-container *ngIf="view === 'details' && selected as plan">
+        <ion-button fill="clear" (click)="navigate('plans')"
+          >← Saved Plans</ion-button
+        >
+        <section class="panel details">
+          <div class="section-heading">
+            <div>
+              <h2>{{ plan.activityName }}</h2>
+              <p>{{ plan.plannedDate | date: "EEEE, MMMM d · h:mm a" }}</p>
+            </div>
+            <span class="chip" [ngClass]="tone(plan)">{{ result(plan) }}</span>
+          </div>
+          <p>
+            {{ plan.locationName }} · {{ plan.latitude | number: "1.4-4" }},
+            {{ plan.longitude | number: "1.4-4" }}
+          </p>
+          <div
+            class="metrics"
+            *ngIf="weather(plan) as forecast; else unavailable"
+          >
+            <div>
+              <strong>{{ forecast.temperature | number: "1.0-0" }}°F</strong
+              ><span>Temperature</span>
+            </div>
+            <div>
+              <strong>{{ forecast.rain }}%</strong><span>Chance of rain</span>
+            </div>
+            <div>
+              <strong>{{ forecast.wind | number: "1.0-0" }} mph</strong
+              ><span>Wind</span>
+            </div>
+          </div>
+          <ng-template #unavailable
+            ><p class="notice">
+              {{
+                failures[key(plan)] ||
+                  "No forecast for this plan time. Open-Meteo provides the next seven forecast days."
+              }}
+            </p></ng-template
+          >
+          <h3>Your weather limits</h3>
+          <p>
+            Maximum rain chance: <strong>{{ plan.maxRainChance }}%</strong> ·
+            Minimum temperature: <strong>{{ plan.minTemperature }}°F</strong>
+          </p>
+          <p class="small">
+            Reconsider when rain exceeds your limit or temperature is below it.
+            Use Caution within 10 rain percentage points or 5°F of a limit.
+            Otherwise, Good to Go. Wind is shown for context.
+          </p>
+          <p class="small">
+            Forecast uses this plan's coordinates and the hour containing its
+            time. Dates and times use this device's local time zone. This simple
+            guide does not assess severe weather.
+          </p>
+          <div class="actions">
+            <ion-button (click)="edit(plan)">Edit Plan</ion-button
+            ><ion-button
+              fill="outline"
+              (click)="complete()"
+              [disabled]="plan.status === 'completed' || !cloudReady"
+              >{{
+                plan.status === "completed" ? "Completed" : "Mark Complete"
+              }}</ion-button
+            >
+          </div>
+        </section>
+      </ng-container>
+      <ng-container *ngIf="view === 'form'">
+        <form class="panel form" (ngSubmit)="save()">
+          <p class="small">
+            Choose your plan and the weather limits that work for you.
+          </p>
+          <div class="form-grid">
+            <label
+              >Activity name<input
+                name="activityName"
+                [(ngModel)]="draft.activityName"
+                required
+                maxlength="80"
+                placeholder="Example: Family Cookout"
+            /></label>
+            <label
+              >Date and time (this device's local time)<input
+                name="plannedDate"
+                type="datetime-local"
+                [(ngModel)]="draft.plannedDate"
+                required
+            /></label>
+            <label class="wide"
+              >Location name<input
+                name="locationName"
+                [(ngModel)]="draft.locationName"
+                required
+                maxlength="100"
+            /></label>
+            <label
+              >Latitude<input
+                name="latitude"
+                type="number"
+                [(ngModel)]="draft.latitude"
+                required
+                min="-90"
+                max="90"
+                step="any"
+            /></label>
+            <label
+              >Longitude<input
+                name="longitude"
+                type="number"
+                [(ngModel)]="draft.longitude"
+                required
+                min="-180"
+                max="180"
+                step="any"
+            /></label>
+            <label
+              >Maximum chance of rain (%)<input
+                name="maxRainChance"
+                type="number"
+                [(ngModel)]="draft.maxRainChance"
+                required
+                min="0"
+                max="100"
+            /></label>
+            <label
+              >Minimum temperature (°F)<input
+                name="minTemperature"
+                type="number"
+                [(ngModel)]="draft.minTemperature"
+                required
+                min="-100"
+                max="150"
+            /></label>
+            <label
+              >Status<select name="status" [(ngModel)]="draft.status">
+                <option value="scheduled">Scheduled</option>
+                <option value="completed">Completed</option>
+              </select></label
+            >
+          </div>
+          <p class="small">
+            Coordinates determine the forecast. Editing the location name alone
+            does not look up a new place.
+          </p>
+          <ion-button
+            type="button"
+            fill="outline"
+            (click)="useLocation()"
+            [disabled]="locating"
+            >{{
+              locating ? "Finding location..." : "Use my current location"
+            }}</ion-button
+          >
+          <p class="small" role="status">{{ locationStatus }}</p>
+          <p class="small">
+            Location coordinates are sent to Open-Meteo for a forecast; plans
+              are saved in your private Firebase space when you select Save Plan.
+          </p>
+          <p class="error" role="alert" *ngIf="formError">{{ formError }}</p>
+          <div class="actions">
+            <ion-button type="submit" [disabled]="!cloudReady">Save Plan</ion-button
+            ><ion-button type="button" fill="clear" (click)="navigate('plans')"
+              >Cancel</ion-button
+            >
+          </div>
+        </form>
+      </ng-container>
+      <footer>Weather Window Planner · Jordan Jones</footer>
+    </main>
+  </ion-content>
+  <ion-footer class="ion-no-border"
+    ><nav aria-label="Main navigation">
+      <button [class.active]="view === 'home'" (click)="navigate('home')">
+        Home</button
+      ><button
+        [class.active]="view === 'plans' || view === 'details'"
+        (click)="navigate('plans')"
+      >
+        Saved Plans</button
+      ><button [class.active]="view === 'form'" (click)="edit()" [disabled]="!cloudReady">
+        + Add Plan
+      </button>
+    </nav></ion-footer
+  >
+</ion-app>

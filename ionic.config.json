@@ -1,0 +1,7 @@
+{
+  "name": "WeatherWindowPlanner",
+  "integrations": {
+    "cordova": {}
+  },
+  "type": "angular"
+}

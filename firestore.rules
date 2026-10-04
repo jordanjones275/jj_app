@@ -1,0 +1,30 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function validPlan(id) {
+      let p = request.resource.data;
+      return p.keys().hasOnly(['id', 'activityName', 'locationName', 'plannedDate', 'latitude', 'longitude', 'maxRainChance', 'minTemperature', 'status'])
+        && p.keys().hasAll(['id', 'activityName', 'locationName', 'plannedDate', 'latitude', 'longitude', 'maxRainChance', 'minTemperature', 'status'])
+        && p.id == id && p.id is string && p.id.size() > 0 && p.id.size() <= 100
+        && p.activityName is string && p.activityName.size() > 0 && p.activityName.size() <= 80
+        && p.locationName is string && p.locationName.size() > 0 && p.locationName.size() <= 100
+        && p.plannedDate is string && p.plannedDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}$')
+        && p.latitude is number && p.latitude >= -90 && p.latitude <= 90
+        && p.longitude is number && p.longitude >= -180 && p.longitude <= 180
+        && p.maxRainChance is number && p.maxRainChance >= 0 && p.maxRainChance <= 100
+        && p.minTemperature is number && p.minTemperature >= -100 && p.minTemperature <= 150
+        && p.status in ['scheduled', 'completed'];
+    }
+    match /users/{uid} {
+      allow read: if owner(uid);
+      allow create: if owner(uid) && request.resource.data.keys().hasOnly(['initialized']) && request.resource.data.initialized == true;
+      match /plans/{id} {
+        allow read: if owner(uid);
+        allow create, update: if owner(uid) && validPlan(id);
+      }
+    }
+  }
+}

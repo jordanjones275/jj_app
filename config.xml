@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<widget id="edu.cs430.weatherwindowplanner" version="1.0.0"
+  xmlns="http://www.w3.org/ns/widgets"
+  xmlns:cdv="http://cordova.apache.org/ns/1.0">
+  <name>Weather Window Planner</name>
+  <description>Outdoor plans with personal weather limits</description>
+  <author>Jordan Jones</author>
+  <content src="index.html" />
+  <access origin="https://api.open-meteo.com" />
+  <access origin="https://firestore.googleapis.com" />
+  <access origin="https://identitytoolkit.googleapis.com" />
+  <access origin="https://securetoken.googleapis.com" />
+  <allow-intent href="https://*/*" />
+  <preference name="DisallowOverscroll" value="true" />
+  <platform name="android">
+    <icon density="mdpi" src="resources/android/icon-48.png" />
+    <icon density="hdpi" src="resources/android/icon-72.png" />
+    <icon density="xhdpi" src="resources/android/icon-96.png" />
+    <icon density="xxhdpi" src="resources/android/icon-144.png" />
+    <icon density="xxxhdpi" src="resources/android/icon-192.png" />
+  </platform>
+  <preference name="SplashScreenDelay" value="0" />
+</widget>

@@ -1,0 +1,22 @@
+@import "@ionic/angular/css/core.css";
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+:root {
+  --ion-color-primary: #236ba5;
+  --ion-color-primary-rgb: 35, 107, 165;
+  --ion-color-primary-contrast: #fff;
+  --ion-font-family: "Segoe UI", Arial, sans-serif;
+  --ion-background-color: #f2f6fa;
+  --ion-text-color: #15334e;
+}
+* {
+  box-sizing: border-box;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #eab54e;
+  outline-offset: 3px;
+}
